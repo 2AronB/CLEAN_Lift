@@ -12,7 +12,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -321,6 +323,25 @@ fun WorkoutScreen(bottomBar: @Composable () -> Unit, model: WorkoutViewModel = v
                         item {
                             Button(onClick = model::start, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                                 Text(stringResource(R.string.start_workout), style = MaterialTheme.typography.titleMedium)
+                            }
+                        }
+                        if (state.quickPlans.isNotEmpty()) {
+                            item(key = "quick-plans-heading") {
+                                Text(stringResource(R.string.quick_start_plans), style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.padding(top = 8.dp).semantics { heading() })
+                            }
+                            items(state.quickPlans, key = { "quick-plan-${it.id}" }) { plan ->
+                                val startLabel = stringResource(R.string.start_plan_named, plan.name)
+                                ListItem(
+                                    headlineContent = { Text(plan.name) },
+                                    supportingContent = { Text(pluralStringResource(R.plurals.plan_exercise_count, plan.exerciseCount, plan.exerciseCount)) },
+                                    trailingContent = {
+                                        FilledTonalButton(onClick = { model.startTemplate(plan.id) }, enabled = !busy,
+                                            modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = startLabel }) {
+                                            Text(stringResource(R.string.start))
+                                        }
+                                    }
+                                )
                             }
                         }
                         state.latest?.let { latest ->

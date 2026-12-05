@@ -18,3 +18,11 @@ Observable acceptance: varied sets remain ordered with exact units; repeated exe
 
 Automated coverage: ProgressDataTest covers order with gaps, mixed-unit precision, repeated occurrences, timestamp ties, active/empty/other-exercise exclusion, rename identity and correction isolation. Existing regression tests cover last-value compatibility. Manual batch: open an exercise with varied prior sets, expand, copy a middle set, test Keep/discard and rotation; save and reopen history; inspect dark theme/large text/keyboard. Emulator and phone UI acceptance remain pending until owner report.
 
+## Quick-start plans on the idle Workout tab — 2026-12-05
+
+Status: implemented 2026-12-05 (review "Friction" priority 3); the mission sandbox could not run Gradle, so the automated gate is run by the Token Burner before commit; manual emulator/phone acceptance pending. Ownership: data/QuickStartPlans.kt (pure ranking), `observeRecentPlanNames` in WorkoutDatabase.kt (read-only query), ui/WorkoutViewModel.kt (`quickPlans` state), ui/WorkoutScreen.kt (rows). No schema, migration, backup or permission change.
+
+With no active workout, Workout shows Start workout, then up to three plans under "Start a plan" (name, exercise count, Start), then the latest completed workout. Start uses the existing `startTemplate` path (active-workout check, name snapshot into history, opens the first exercise). Ordering only: plans whose names match recently finished plan workouts (the `templateName` snapshot of the last 30, trimmed, case-insensitive) come first, most recent first; the rest follow the Plans tab's alphabetical order. Workouts store no template ID, so a renamed or deleted plan just loses its recent rank; nothing is written or remapped. Plans with no exercises cannot start and are hidden. With no plans the section is absent.
+
+Tests: QuickStartPlansTest covers alphabetical fallback and limit, recent-first ordering with duplicates/case/whitespace, unknown history names, empty plans and no plans. Manual: with 0, 1 and 4+ plans check the section; finish a plan workout and confirm it moves to the top; tap Start and confirm the first exercise opens; TalkBack announces "Start <plan>"; large text wraps.
+

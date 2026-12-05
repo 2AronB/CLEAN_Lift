@@ -16,8 +16,12 @@ data class WorkoutScreenState(
     val failed: Boolean = false,
     val active: WorkoutWithExercises? = null,
     val latest: WorkoutWithExercises? = null,
-    val catalog: List<Exercise> = emptyList()
+    val catalog: List<Exercise> = emptyList(),
+    val quickPlans: List<QuickPlan> = emptyList()
 )
+
+/** A plan offered for one-tap start on the idle Workout tab. */
+data class QuickPlan(val id: Long, val name: String, val exerciseCount: Int)
 
 enum class WorkoutOperation { Idle, Saving, Saved, Failed }
 enum class WorkoutChange { Other, AddExercise, SaveSet, RemoveSet, GuidedNext, StartGuide }
@@ -67,8 +71,11 @@ class WorkoutViewModel(application: Application) : AndroidViewModel(application)
             mutableState.value = mutableState.value.copy(loading = true, failed = false)
             try {
                 CommonExercises.installOnce(db)
-                combine(db.dao().observeActive(), db.dao().observeLatestFinished(), db.dao().observeExercises()) { active, latest, catalog ->
-                    WorkoutScreenState(loading = false, active = active?.ordered(), latest = latest?.ordered(), catalog = catalog)
+                val quickPlans = combine(db.dao().observeTemplates(), db.dao().observeRecentPlanNames()) { plans, recent ->
+                    QuickStartPlans.pick(plans, recent).map { QuickPlan(it.template.id, it.template.name, it.exercises.size) }
+                }
+                combine(db.dao().observeActive(), db.dao().observeLatestFinished(), db.dao().observeExercises(), quickPlans) { active, latest, catalog, plans ->
+                    WorkoutScreenState(loading = false, active = active?.ordered(), latest = latest?.ordered(), catalog = catalog, quickPlans = plans)
                 }.collect { mutableState.value = it }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { mutableState.value = mutableState.value.copy(loading = false, failed = true) }

@@ -47,6 +47,8 @@ interface WorkoutDao {
     @Transaction
     @Query("SELECT * FROM workouts WHERE finishedAt IS NOT NULL ORDER BY finishedAt DESC, id DESC LIMIT 1")
     fun observeLatestFinished(): Flow<WorkoutWithExercises?>
+    @Query("SELECT templateName FROM workouts WHERE finishedAt IS NOT NULL AND templateName IS NOT NULL ORDER BY finishedAt DESC, id DESC LIMIT 30")
+    fun observeRecentPlanNames(): Flow<List<String>>
     @Query("""
         SELECT w.id, w.startedAt, w.finishedAt, w.templateName,
             (SELECT COUNT(*) FROM workout_exercises e WHERE e.workoutId = w.id) AS exerciseCount,

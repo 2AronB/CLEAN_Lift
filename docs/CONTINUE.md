@@ -6,7 +6,11 @@ Read AGENTS.md, PRODUCT/ARCHITECTURE/DECISIONS/DEVELOPMENT and the relevant feat
 
 Unchanged from 2026-10-16 (D-011): proactive offline improvements toward the workout app Android should have shipped with, within the dependency/permission/service/network approval boundaries. D-012 (2026-11-19): follow `CLEAN Development\DESIGN-PREFERENCES.md`; four-tab navigation and palettes accepted. D-013 (2026-11-20): the app is **CLEAN Lift**.
 
-## Current change — 2026-11-20: CLEAN Lift identity (D-013)
+## Latest slice — 2026-12-05: quick-start plans on idle Workout
+
+Idle Workout lists up to three plans (recently used first, then alphabetical) with Start, between Start workout and the latest workout. Details and manual checks: [TEMPLATE-CONVENIENCE](features/TEMPLATE-CONVENIENCE.md). No schema/backup change; new JVM test QuickStartPlansTest. The mission sandbox could not run Gradle; the Token Burner runs `scripts/verify.ps1` before committing. Database tests not run.
+
+## Previous change — 2026-11-20: CLEAN Lift identity (D-013)
 
 - `applicationId` and `namespace` are `dev.clean.lift`; launcher name "CLEAN Lift"; all Kotlin packages moved from `com.example.workoutlogger` to `dev.clean.lift` (main, test, androidTest).
 - Room schema export folder renamed to `app/schemas/dev.clean.lift.data.WorkoutDatabase` (JSON unchanged); migration-test asset paths updated.
@@ -33,7 +37,7 @@ On the emulator, Run likewise installs CLEAN Lift next to the old app; the same 
 ## Next work
 
 1. Owner steps above.
-2. Remaining review todos: quieter Progress overview (B5), tappable About sheets (B6), Plans FAB (B7), quick-start plans on idle Workout, weight/rep steppers, repeat workout / save history as plan.
+2. Remaining review todos: quieter Progress overview (B5), tappable About sheets (B6), Plans FAB (B7), weight/rep steppers, repeat workout / save history as plan.
 3. Launcher icon (L3): owner art.
 4. Git: local repo with a first commit (2026-11-20); remote is the public github.com/2AronB/CLEAN_Lift. Commit after each verified slice when the owner asks.
 
@@ -47,7 +51,8 @@ On the emulator, Run likewise installs CLEAN Lift next to the old app; the same 
 6. **Rest:** saving a new set shows 2:00 (or the plan's rest) counting down; +30s adds; Skip hides; correcting an older set does not start rest; survives rotation and tab switches.
 7. **Quiet Workout:** removed guidance gone; tapping a set still edits it; TalkBack still announces "Edit set".
 8. Large text + small screen: tab labels fit; palette rows wrap.
-9. Older pending items (previous-set copy, Metrics daily measurements, backup round trip) remain pending.
+9. **Quick-start plans:** idle Workout shows up to 3 plans with Start; a just-finished plan moves to the top; Start opens its first exercise (full list in TEMPLATE-CONVENIENCE 2026-12-05).
+10. Older pending items (previous-set copy, Metrics daily measurements, backup round trip) remain pending.
 
 Only owner reports complete manual acceptance.
 

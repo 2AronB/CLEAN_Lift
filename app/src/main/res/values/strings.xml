@@ -83,6 +83,12 @@
     <string name="template_summary">Exercises: %1$d</string>
     <string name="active_before_template">Finish or cancel your active workout before starting another.</string>
     <string name="start">Start</string>
+    <string name="quick_start_plans">Start a plan</string>
+    <string name="start_plan_named">Start %1$s</string>
+    <plurals name="plan_exercise_count">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
     <string name="fixed_sets">Fixed sets</string>
     <string name="until_done">Until done</string>
     <string name="planned_sets">Planned sets</string>
