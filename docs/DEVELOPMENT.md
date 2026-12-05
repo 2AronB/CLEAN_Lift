@@ -42,7 +42,7 @@ Later requirements changes should identify what changed, which old criteria stil
 1. Inspect relevant files/evidence and reproduce bugs when feasible.
 2. Choose the smallest coherent change, designing data preservation first.
 3. Implement validation, failure handling and draft/state behavior too.
-4. Run `.\scripts\verify.ps1`; add `-DatabaseTests` for data/restoration changes as appropriate. Report unavailable checks. Documentation-only edits need consistency/link checks.
+4. Run `.\scripts\verify.ps1`; add `-DatabaseTests` for data/restoration changes as appropriate. The script also builds the unsigned R8 release APK and fails if its merged manifest requests `android.permission.INTERNET` (`-SkipRelease` skips this for a faster local loop; see `docs/RELEASE.md`). Report unavailable checks. Documentation-only edits need consistency/link checks.
 5. Update feature contracts and replace the current checkpoint. Do not hand off a partial migration or misleading placeholder.
 6. Give concise manual steps. Only the owner's report marks manual checks accepted.
 

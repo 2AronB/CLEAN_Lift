@@ -1,5 +1,6 @@
 param(
     [switch]$DatabaseTests,
+    [switch]$SkipRelease,
     [string]$EmulatorSerial = 'emulator-5554'
 )
 
@@ -18,8 +19,20 @@ if ($DatabaseTests) {
     $env:ANDROID_SERIAL = $EmulatorSerial
     $targets += ':app:connectedDebugAndroidTest'
 }
+$Release = -not $SkipRelease
+if ($Release) { $targets += ':app:assembleRelease' }
 Push-Location -LiteralPath $projectRoot
 try {
     & .\gradlew.bat @targets --console=plain
     if ($LASTEXITCODE -ne 0) { throw "Verification failed with exit code $LASTEXITCODE. See Gradle output above." }
+    if ($Release) {
+        # The shipped manifest must never gain networking, even through a library.
+        $manifest = Get-ChildItem -LiteralPath 'app\build\intermediates\merged_manifest\release' -Recurse -Filter AndroidManifest.xml | Select-Object -First 1
+        if (-not $manifest) { throw 'Release merged manifest not found.' }
+        $permissions = @(Select-String -LiteralPath $manifest.FullName -Pattern 'uses-permission[^>]*android:name="([^"]+)"' -AllMatches |
+            ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value })
+        Write-Host "Release manifest permissions: $(if ($permissions.Count) { $permissions -join ', ' } else { 'none' })"
+        if ($permissions -contains 'android.permission.INTERNET') { throw 'Release manifest contains android.permission.INTERNET.' }
+        Get-ChildItem -LiteralPath 'app\build\outputs\apk\release' -Filter *.apk | ForEach-Object { Write-Host "Release APK: $($_.Name) ($([math]::Round($_.Length / 1MB, 2)) MB)" }
+    }
 } finally { Pop-Location }
