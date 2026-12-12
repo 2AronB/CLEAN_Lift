@@ -42,3 +42,7 @@ On Windows, run [the verification script](scripts/verify.ps1) from the repositor
 ```
 
 The script builds the debug APK, runs JVM tests and lint, builds the unsigned release APK, and checks the merged release manifest for `android.permission.INTERNET`. See the [development workflow](docs/DEVELOPMENT.md) and [release notes](docs/RELEASE.md) for details.
+
+## License
+
+CLEAN Lift is released under the [MIT License](LICENSE). Copyright (c) 2026 Clean and Clear Apps.
