@@ -2,7 +2,7 @@
 
 Status: **draft, 2026-12-12**. Text for Play Console > Grow > Store presence > Main store listing. Character limits are Play's (title 30, short description 80, full description 4000). Privacy policy draft: [PRIVACY.md](PRIVACY.md).
 
-Wording rules used here: short and plain, matching the app's quiet screens; no claims the app cannot back (no "medical", "clinical", "official", "guaranteed results"); no other organisation's trademarks or logos in the title, short description or graphics.
+Wording rules used here: short and plain, matching the app's quiet screens; no claims the app cannot back (no "medical", "clinical", "official", "guaranteed results"). Other organisations' names appear only in the full description, to say which tests are included, always with the non-affiliation line; never in the title, short description, icon or graphics, and no logos or insignia anywhere (owner decision, 2026-12-12).
 
 ## App name (30 max)
 
@@ -43,8 +43,9 @@ PROGRESS
 TOOLS
 • Plate, pace and split calculators
 • Countdown, stopwatch, interval, EMOM, AMRAP and tempo timers
-• Shuttle-run practice using a recording you already have
-• Fitness-test practice modes and personal benchmarks
+• PACER/HAMR-style shuttle-run practice, using a recording you already have
+• Air Force practice assessment
+• Navy/USMC-based personal benchmarks
 
 YOUR DATA, ON YOUR DEVICE
 • Everything is stored only on your phone
@@ -55,7 +56,9 @@ QUIET BY DESIGN
 • Light and dark themes with a choice of colour palettes
 • No pop-ups, streaks, badges or nagging
 
-Estimates are for personal tracking, not medical advice.
+Estimates and practice scores are for personal tracking, not medical advice or official test results.
+
+Not affiliated with or endorsed by the U.S. Air Force, Navy, Marine Corps, or FitnessGram.
 ```
 
 Before publishing, check each bullet against the release build the owner tests (manual checklist in [CONTINUE.md](CONTINUE.md)); drop any feature that is not working on the phone.
@@ -66,7 +69,8 @@ Before publishing, check each bullet against the release build the owner tests (
 |---|---|
 | App category | Health & Fitness |
 | Tags | Workout tracker, Fitness, Strength training (pick from Play's list) |
-| Contact email | _[owner; required by Play and shown publicly]_ |
+| Developer name | Clean and Clear Apps |
+| Contact email | cleanandclearapps@gmail.com (shown publicly) |
 | Website | Optional: `https://github.com/2AronB/CLEAN_Lift` |
 | Privacy policy URL | _[public URL of PRIVACY.md once hosted]_ |
 | Contains ads | No |
@@ -79,8 +83,11 @@ Before publishing, check each bullet against the release build the owner tests (
 - Feature graphic: 1024 × 500, optional for phones but shown at the top of the listing.
 - Phone screenshots: 2–8, between 320 and 3840 px, 16:9 or 9:16. Suggested set: Workout with a set saved and the rest countdown, a plan, Progress history, a strength trend, Tools, Settings showing the palettes. Use made-up sample data, not your real name or measurements.
 
-## Points to decide (owner)
+## Decided (owner, 2026-12-12)
 
-1. **Assessment naming.** The Tools tab includes an Air Force practice assessment, Navy/USMC-based benchmarks and PACER/HAMR shuttle tests. The listing above describes them generically on purpose: naming a military branch or a test brand in a store listing can read as an endorsement and may need permission. Keep them generic unless you decide otherwise.
-2. **Contact address.** Play shows the contact email publicly. A separate project address avoids exposing a personal one.
-3. **Version.** The listing assumes 1.0; the build is still `0.1` ([RELEASE.md](RELEASE.md)).
+1. **Assessment naming.** The full description names the included tests (Air Force practice assessment, Navy/USMC-based benchmarks, PACER/HAMR-style shuttle runs) and carries the line "Not affiliated with or endorsed by the U.S. Air Force, Navy, Marine Corps, or FitnessGram." No logos or insignia, and no branch or test names in the title, short description or graphics.
+2. **Contact.** cleanandclearapps@gmail.com, under the developer name Clean and Clear Apps.
+
+## Still open (owner)
+
+1. **Version.** The listing assumes 1.0; the build is still `0.1` ([RELEASE.md](RELEASE.md)).
