@@ -15,7 +15,7 @@ Unchanged from 2026-10-16 (D-011): proactive offline improvements toward the wor
 ## Earlier change — 2026-12-05: unsigned release build and longer verify gate
 
 - `app/build.gradle.kts` has a `release` build type: R8 shrinking/obfuscation plus resource shrinking. `app/proguard-rules.pro` keeps the Room database classes and the app's enum names (stored and backed-up names are read back with `valueOf()`). Details and owner steps before shipping: [RELEASE.md](RELEASE.md).
-- The release APK is **unsigned** and cannot be installed yet; signing waits for the owner's upload key. Version stays `versionCode 1` / `versionName "0.1"`.
+- The release APK is **unsigned** and cannot be installed yet; signing waits for the owner's upload key (the signing config that reads it was added 2026-12-12). Version stays `versionCode 1` / `versionName "0.1"`.
 - `scripts/verify.ps1` now also runs `:app:assembleRelease` after the debug build, JVM tests and lint, then fails if the release merged manifest requests `android.permission.INTERNET`. It prints the release permission list and APK size. Expect a noticeably longer run (R8 is slow); `.\scripts\verify.ps1 -SkipRelease` gives the older, faster loop for local iteration, but run the full script before committing.
 - R8 problems appear only at runtime. Until a signed release has been installed and checked (see manual item 10), the shrunk build is unverified on a device.
 
@@ -48,7 +48,7 @@ On the emulator, Run likewise installs CLEAN Lift next to the old app; the same 
 1. Owner steps above.
 2. Remaining review todos: quieter Progress overview (B5), tappable About sheets (B6), Plans FAB (B7), quick-start plans on idle Workout, weight/rep steppers.
 3. Launcher icon (L3): owner art.
-4. Release: owner creates the upload key; then add a `signingConfig` reading a git-ignored local properties file, install the signed R8 build on the emulator and run the checklist; set 1.0 naming when the owner decides ([RELEASE.md](RELEASE.md)). Drafts (2026-12-12) of the privacy policy, data-safety answers and Play listing text: [PRIVACY.md](PRIVACY.md), [PLAY-LISTING.md](PLAY-LISTING.md); owner fills contact/date and hosts the policy.
+4. Release: the release `signingConfig` (2026-12-12) reads a git-ignored `keystore.properties` and stays unsigned without it. Owner creates the upload key and that file ([RELEASE.md § Signing](RELEASE.md#signing-2026-12-12)); then install the signed R8 build on the emulator and run the checklist; set 1.0 naming when the owner decides ([RELEASE.md](RELEASE.md)). Drafts (2026-12-12) of the privacy policy, data-safety answers and Play listing text: [PRIVACY.md](PRIVACY.md), [PLAY-LISTING.md](PLAY-LISTING.md); owner fills contact/date and hosts the policy.
 5. Git: local repo since 2026-11-20; remote is the public github.com/2AronB/CLEAN_Lift. Commit to `main` after each slice that passes the full `verify.ps1` (AGENTS.md); pushing needs the owner's go-ahead.
 
 ## Batched manual acceptance (emulator, then phone)

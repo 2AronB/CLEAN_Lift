@@ -4,6 +4,18 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+// Release signing reads a local, git-ignored keystore.properties in the project root
+// (template: keystore.properties.example; steps: docs/RELEASE.md). Without it the
+// release build stays unsigned, so builds on other machines and CI keep working.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = java.util.Properties().apply {
+    if (keystorePropertiesFile.isFile) keystorePropertiesFile.inputStream().use { load(it) }
+}
+
+fun keystoreProperty(name: String): String =
+    keystoreProperties.getProperty(name)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: throw GradleException("keystore.properties is missing '$name'. See keystore.properties.example and docs/RELEASE.md.")
+
 android {
     namespace = "dev.clean.lift"
     compileSdk = 36
@@ -17,9 +29,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (keystorePropertiesFile.isFile) {
+            create("release") {
+                val storePath = keystoreProperty("storeFile")
+                storeFile = rootProject.file(storePath)
+                if (!storeFile!!.isFile) {
+                    throw GradleException("Upload keystore not found at '$storePath' (from keystore.properties).")
+                }
+                storePassword = keystoreProperty("storePassword")
+                keyAlias = keystoreProperty("keyAlias")
+                keyPassword = keystoreProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
-        // Unsigned until the owner creates an upload key; see docs/RELEASE.md.
+        // Signed with the upload key when keystore.properties exists; unsigned otherwise.
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
