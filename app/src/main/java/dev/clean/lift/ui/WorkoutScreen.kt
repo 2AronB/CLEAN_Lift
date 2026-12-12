@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -321,6 +322,20 @@ fun WorkoutScreen(bottomBar: @Composable () -> Unit, model: WorkoutViewModel = v
                         item {
                             Button(onClick = model::start, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                                 Text(stringResource(R.string.start_workout), style = MaterialTheme.typography.titleMedium)
+                            }
+                        }
+                        if (state.quickPlans.isNotEmpty()) {
+                            item { Text(stringResource(R.string.templates), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp).semantics { heading() }) }
+                            items(state.quickPlans, key = { "plan-${it.template.id}" }) { plan ->
+                                val startLabel = stringResource(R.string.start_plan_description, plan.template.name)
+                                ListItem(
+                                    headlineContent = { Text(plan.template.name) },
+                                    supportingContent = { Text(stringResource(R.string.template_summary, plan.exercises.size)) },
+                                    trailingContent = {
+                                        OutlinedButton(enabled = !busy, onClick = { model.startTemplate(plan.template.id) },
+                                            modifier = Modifier.semantics { contentDescription = startLabel }) { Text(stringResource(R.string.start)) }
+                                    }
+                                )
                             }
                         }
                         state.latest?.let { latest ->

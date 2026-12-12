@@ -40,7 +40,7 @@ On the emulator, Run likewise installs CLEAN Lift next to the old app; the same 
 ## Next work
 
 1. Owner steps above.
-2. Remaining review todos: quieter Progress overview (B5), tappable About sheets (B6), Plans FAB (B7), quick-start plans on idle Workout, weight/rep steppers, repeat workout / save history as plan.
+2. Remaining review todos: quieter Progress overview (B5), tappable About sheets (B6), Plans FAB (B7), weight/rep steppers, repeat workout / save history as plan. Quick-start plans on idle Workout done 2026-12-12 (gate run by the burner; manual item 11).
 3. Launcher icon (L3): owner art.
 4. Release: owner creates the upload key; then add a `signingConfig` reading a git-ignored local properties file, install the signed R8 build on the emulator and run the checklist; set 1.0 naming when the owner decides ([RELEASE.md](RELEASE.md)). Drafts (2026-12-12) of the privacy policy, data-safety answers and Play listing text: [PRIVACY.md](PRIVACY.md), [PLAY-LISTING.md](PLAY-LISTING.md); owner fills contact/date and hosts the policy.
 5. Git: local repo since 2026-11-20; remote is the public github.com/2AronB/CLEAN_Lift. Commit to `main` after each slice that passes the full `verify.ps1` (AGENTS.md); pushing needs the owner's go-ahead.
@@ -57,6 +57,7 @@ On the emulator, Run likewise installs CLEAN Lift next to the old app; the same 
 8. Large text + small screen: tab labels fit; palette rows wrap.
 9. Older pending items (previous-set copy, Metrics daily measurements, backup round trip) remain pending.
 10. **Release build (once signed):** install the R8 release on the emulator; open an existing database, visit every tab, save a set, and do a backup/restore round trip. Nothing crashes and all data appears.
+11. **Quick-start plans:** with no active workout and at least one plan, Workout shows "Plans" with up to three plans (most recently finished first); Start opens the plan's first exercise; the section disappears during a workout.
 
 Only owner reports complete manual acceptance.
 

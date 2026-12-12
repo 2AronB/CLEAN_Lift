@@ -16,7 +16,8 @@ data class WorkoutScreenState(
     val failed: Boolean = false,
     val active: WorkoutWithExercises? = null,
     val latest: WorkoutWithExercises? = null,
-    val catalog: List<Exercise> = emptyList()
+    val catalog: List<Exercise> = emptyList(),
+    val quickPlans: List<TemplateWithExercises> = emptyList()
 )
 
 enum class WorkoutOperation { Idle, Saving, Saved, Failed }
@@ -67,8 +68,10 @@ class WorkoutViewModel(application: Application) : AndroidViewModel(application)
             mutableState.value = mutableState.value.copy(loading = true, failed = false)
             try {
                 CommonExercises.installOnce(db)
-                combine(db.dao().observeActive(), db.dao().observeLatestFinished(), db.dao().observeExercises()) { active, latest, catalog ->
-                    WorkoutScreenState(loading = false, active = active?.ordered(), latest = latest?.ordered(), catalog = catalog)
+                val dao = db.dao()
+                combine(dao.observeActive(), dao.observeLatestFinished(), dao.observeExercises(), dao.observeTemplates(), dao.observeRecentPlanNames()) { active, latest, catalog, templates, recent ->
+                    WorkoutScreenState(loading = false, active = active?.ordered(), latest = latest?.ordered(), catalog = catalog,
+                        quickPlans = QuickStartPlans.pick(templates, recent))
                 }.collect { mutableState.value = it }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { mutableState.value = mutableState.value.copy(loading = false, failed = true) }

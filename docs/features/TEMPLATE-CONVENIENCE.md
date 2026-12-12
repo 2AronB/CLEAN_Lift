@@ -16,5 +16,11 @@ Status: automated verified 2026-10-16; manual emulator/phone acceptance pending.
 
 Observable acceptance: varied sets remain ordered with exact units; repeated exercise rows remain distinguishable; active/empty sessions do not hide the latest completed performance; tied start times use workout ID. Renames retain references. History corrections appear on reopening the editor. Copy set 2 into a new draft, change reps, choose another reference, then Keep must preserve edits; confirm discard must copy only the chosen values. Saving still requires the ordinary action/plan override, never changes the prior session, and failed saves retain input.
 
+## Quick-start plans on idle Workout — 2026-12-12
+
+Review Friction item 3. With no active workout, the Workout tab shows a "Plans" section under Start workout with up to three non-empty plans (name, exercise count, Start). Start calls the same `startTemplate` path as the Plans tab, so active-workout and guided-plan rules are unchanged; buttons disable while a change is saving. The latest completed workout still shows below. Ownership: data/QuickStartPlans.kt (pure ranking), `WorkoutDao.observeRecentPlanNames` (read-only, no schema change), WorkoutViewModel/WorkoutScreen.
+
+Ranking is display-only: workouts store a plan-name snapshot, not a plan ID, so plans whose current normalized name matches a recently finished workout's snapshot come first (newest first); others follow in catalog order (name, ID). A renamed plan loses its recency until used again. Nothing is written or relinked. Tests: QuickStartPlansTest (no history, recency/dedup/case, unmatched names, empty plans, limit). Manual pending: idle Workout shows the section; Start opens the plan's first exercise; hidden when no plans exist or while a workout is active; TalkBack reads "Start <plan>".
+
 Automated coverage: ProgressDataTest covers order with gaps, mixed-unit precision, repeated occurrences, timestamp ties, active/empty/other-exercise exclusion, rename identity and correction isolation. Existing regression tests cover last-value compatibility. Manual batch: open an exercise with varied prior sets, expand, copy a middle set, test Keep/discard and rotation; save and reopen history; inspect dark theme/large text/keyboard. Emulator and phone UI acceptance remain pending until owner report.
 
