@@ -33,5 +33,12 @@ class TemplateRepository(private val db: WorkoutDatabase) {
         templateId
     }
 
+    // Saves a completed workout's snapshot as a new plan. The workout itself is only read.
+    suspend fun saveFromHistory(workoutId: Long, name: String): Long = db.withTransaction {
+        val workout = requireNotNull(dao.workoutDetails(workoutId))
+        check(workout.workout.finishedAt != null) { "Only completed workouts can become plans" }
+        save(null, name, HistoryPlans.rows(workout))
+    }
+
     suspend fun delete(id: Long) = db.withTransaction { check(dao.deleteTemplate(id) == 1) }
 }

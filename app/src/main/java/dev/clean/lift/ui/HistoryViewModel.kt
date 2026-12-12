@@ -1,14 +1,21 @@
 package dev.clean.lift.ui
 
 import android.app.Application
+import android.database.sqlite.SQLiteConstraintException
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.clean.lift.data.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+enum class PlanSave { Idle, Saving, Saved, Duplicate, Failed }
 
 data class HistoryState(
     val loading: Boolean = true,
@@ -27,6 +34,7 @@ data class HistoryDetailState(
 class HistoryViewModel(application: Application) : AndroidViewModel(application) {
     private val dao = WorkoutDatabase.get(application).dao()
     private val repository = WorkoutRepository(WorkoutDatabase.get(application))
+    private val templates = TemplateRepository(WorkoutDatabase.get(application))
     private val mutableState = MutableStateFlow(HistoryState())
     val state = mutableState.asStateFlow()
     private val mutableDetail = MutableStateFlow(HistoryDetailState())
@@ -70,6 +78,27 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
                 }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { mutableDetail.value = HistoryDetailState(id = id, failed = true) }
+        }
+    }
+
+    // Repeat is offered only while no workout is active; the repository enforces the same rule.
+    val hasActive = dao.observeActive().map { it != null }.catch { emit(false) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    private val mutablePlanSave = MutableStateFlow(PlanSave.Idle)
+    val planSave = mutablePlanSave.asStateFlow()
+    fun resetPlanSave() { if (mutablePlanSave.value != PlanSave.Saving) mutablePlanSave.value = PlanSave.Idle }
+
+    fun saveAsPlan(workoutId: Long, name: String) {
+        if (mutablePlanSave.value == PlanSave.Saving) return
+        mutablePlanSave.value = PlanSave.Saving
+        viewModelScope.launch {
+            mutablePlanSave.value = try {
+                templates.saveFromHistory(workoutId, name)
+                PlanSave.Saved
+            } catch (e: CancellationException) { throw e }
+            catch (_: SQLiteConstraintException) { PlanSave.Duplicate }
+            catch (_: Exception) { PlanSave.Failed }
         }
     }
 

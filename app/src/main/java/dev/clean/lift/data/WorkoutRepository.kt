@@ -25,6 +25,27 @@ class WorkoutRepository(private val db: WorkoutDatabase, private val clock: () -
         id
     }
 
+    /*
+     * Starts a new active workout with a completed workout's exercises in order. Copies the snapshot's plan
+     * label and plan fields (so a plan workout stays guided); names come from the current catalog by stable
+     * ID, like starting a plan. No sets are copied and the source workout is only read.
+     */
+    suspend fun repeat(sourceId: Long): Long = db.withTransaction {
+        check(dao.activeWorkout() == null) { "Finish or cancel the active workout first" }
+        val source = requireNotNull(dao.workoutDetails(sourceId)).ordered()
+        check(source.workout.finishedAt != null) { "Only completed workouts can be repeated" }
+        require(source.exercises.isNotEmpty())
+        val id = dao.insertWorkout(Workout(startedAt = clock(), templateName = source.workout.templateName, generatorSession = source.workout.generatorSession))
+        source.exercises.forEachIndexed { position, entry ->
+            val row = entry.exercise
+            val exercise = requireNotNull(dao.exercise(row.exerciseId))
+            dao.insertWorkoutExercise(WorkoutExercise(workoutId = id, exerciseId = exercise.id,
+                exerciseName = exercise.name, position = position, plannedSets = row.plannedSets,
+                catalogKey = exercise.catalogKey, repMin = row.repMin, repMax = row.repMax, restSeconds = row.restSeconds, circuitRound = row.circuitRound))
+        }
+        id
+    }
+
     private suspend fun recordOverride(workoutId: Long) { check(dao.overridePlan(workoutId) == 1) }
 
     suspend fun advance(entryId: Long, override: Boolean = false): WorkoutExercise? = db.withTransaction {

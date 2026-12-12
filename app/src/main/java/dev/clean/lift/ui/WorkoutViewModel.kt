@@ -95,6 +95,10 @@ class WorkoutViewModel(application: Application) : AndroidViewModel(application)
         val id = repository.startTemplate(templateId)
         lastAddedExercise = GuidedPlan.next(requireNotNull(db.dao().workoutDetails(id)))?.exercise
     }
+    fun repeat(sourceWorkoutId: Long) = change(WorkoutChange.StartGuide) {
+        val id = repository.repeat(sourceWorkoutId)
+        lastAddedExercise = GuidedPlan.next(requireNotNull(db.dao().workoutDetails(id)))?.exercise
+    }
     fun advance(entryId: Long, override: Boolean = false) = change(WorkoutChange.GuidedNext) {
         lastAddedExercise = repository.advance(entryId, override)
     }

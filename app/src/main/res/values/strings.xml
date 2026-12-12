@@ -158,7 +158,11 @@
     <string name="measurement_chart_guidance">Viewing another unit converts the chart and list only. Tap an entry to edit its original value/date/unit. Left and right measurements stay separate.</string>
     <string name="duplicate_workout">Duplicate plan</string>
     <string name="copy_workout_name">%1$s (copy)</string>
-    <string name="previous_workout_values">Previous workout: %1$s %2$s × %3$d · %4$s</string>
+    <string name="repeat_workout">Repeat</string>
+    <string name="save_as_plan">Save as plan</string>
+    <string name="repeat_blocked">Finish or cancel the active workout to repeat this one.</string>
+    <string name="save_as_plan_message">The new plan keeps this workout\'s exercises and order. This workout is not changed.</string>
+    <string name="saved_as_plan">Saved to Plans</string>    <string name="previous_workout_values">Previous workout: %1$s %2$s × %3$d · %4$s</string>
     <string name="use_previous">Use previous workout values</string>
     <string name="loading_previous_sets">Loading previous workout…</string>
     <string name="no_previous_sets">No completed workout sets for this exercise yet.</string>

@@ -25,7 +25,7 @@ import dev.clean.lift.widgets.WidgetAttemptRules
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun MetricsHome(onBack: () -> Unit, bottomBar: @Composable () -> Unit, onSettings: () -> Unit = {}, model: MetricsViewModel = viewModel()) {
+fun MetricsHome(onBack: () -> Unit, bottomBar: @Composable () -> Unit, onSettings: () -> Unit = {}, onRepeat: ((Long) -> Unit)? = null, model: MetricsViewModel = viewModel()) {
     val state by model.state.collectAsStateWithLifecycle()
     val operation by model.operation.collectAsStateWithLifecycle()
     var page by rememberSaveable { mutableStateOf("overview") }
@@ -62,7 +62,7 @@ fun MetricsHome(onBack: () -> Unit, bottomBar: @Composable () -> Unit, onSetting
     fun back() { if (page == "overview") onBack() else page = "overview" }
     BackHandler { back() }
     when (page) {
-        "history" -> { child.SaveableStateProvider("history-${historyId ?: "list"}") { HistoryScreen(onBack = { page = historyOrigin }, bottomBar = {}, initialWorkoutId = historyId) }; return }
+        "history" -> { child.SaveableStateProvider("history-${historyId ?: "list"}") { HistoryScreen(onBack = { page = historyOrigin }, bottomBar = {}, initialWorkoutId = historyId, onRepeat = onRepeat) }; return }
         "strength-settings" -> { StrengthPreferencesScreen(state, model, onBack = { page = strengthOrigin }); return }
         "daily" -> { DailyMeasurementsScreen(state.body, state.imperial, onBack = { page = "overview" }); return }
         "about" -> { MetricGuideScreen(series, state, onBack = { page = "detail" }); return }

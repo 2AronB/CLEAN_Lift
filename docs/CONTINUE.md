@@ -6,7 +6,13 @@ Read AGENTS.md, PRODUCT/ARCHITECTURE/DECISIONS/DEVELOPMENT and the relevant feat
 
 Unchanged from 2026-10-16 (D-011): proactive offline improvements toward the workout app Android should have shipped with, within the dependency/permission/service/network approval boundaries. D-012 (2026-11-19): follow `CLEAN Development\DESIGN-PREFERENCES.md`; four-tab navigation and palettes accepted. D-013 (2026-11-20): the app is **CLEAN Lift**.
 
-## Current change — 2026-12-05: unsigned release build and longer verify gate
+## Current change — 2026-12-12: repeat a workout / save history as a plan
+
+- Completed workout details (Progress > history) have **Repeat** (new active workout with the same exercises and snapshot plan fields, no sets; switches to Workout) and **Save as plan** (name dialog, new plan). Both only read history. Contract and manual steps: [TEMPLATE-CONVENIENCE](features/TEMPLATE-CONVENIENCE.md#repeat-a-workout--save-history-as-a-plan--2026-12-12).
+- No schema, dependency or permission change. New: `data/HistoryPlans.kt`, `WorkoutRepository.repeat`, `TemplateRepository.saveFromHistory`, `HistoryPlansTest` (JVM) and a database test in `TemplateWorkoutTest`.
+- Verification: written by an unattended agent whose sandbox could not run Gradle; the burner runs `scripts/verify.ps1` afterwards. The new database test needs `-DatabaseTests` on the emulator and has not been run yet.
+
+## Earlier change — 2026-12-05: unsigned release build and longer verify gate
 
 - `app/build.gradle.kts` has a `release` build type: R8 shrinking/obfuscation plus resource shrinking. `app/proguard-rules.pro` keeps the Room database classes and the app's enum names (stored and backed-up names are read back with `valueOf()`). Details and owner steps before shipping: [RELEASE.md](RELEASE.md).
 - The release APK is **unsigned** and cannot be installed yet; signing waits for the owner's upload key. Version stays `versionCode 1` / `versionName "0.1"`.
@@ -40,7 +46,7 @@ On the emulator, Run likewise installs CLEAN Lift next to the old app; the same 
 ## Next work
 
 1. Owner steps above.
-2. Remaining review todos: quieter Progress overview (B5), tappable About sheets (B6), Plans FAB (B7), quick-start plans on idle Workout, weight/rep steppers, repeat workout / save history as plan.
+2. Remaining review todos: quieter Progress overview (B5), tappable About sheets (B6), Plans FAB (B7), quick-start plans on idle Workout, weight/rep steppers.
 3. Launcher icon (L3): owner art.
 4. Release: owner creates the upload key; then add a `signingConfig` reading a git-ignored local properties file, install the signed R8 build on the emulator and run the checklist; set 1.0 naming when the owner decides ([RELEASE.md](RELEASE.md)). Drafts (2026-12-12) of the privacy policy, data-safety answers and Play listing text: [PRIVACY.md](PRIVACY.md), [PLAY-LISTING.md](PLAY-LISTING.md); owner fills contact/date and hosts the policy.
 5. Git: local repo since 2026-11-20; remote is the public github.com/2AronB/CLEAN_Lift. Commit to `main` after each slice that passes the full `verify.ps1` (AGENTS.md); pushing needs the owner's go-ahead.
@@ -57,6 +63,7 @@ On the emulator, Run likewise installs CLEAN Lift next to the old app; the same 
 8. Large text + small screen: tab labels fit; palette rows wrap.
 9. Older pending items (previous-set copy, Metrics daily measurements, backup round trip) remain pending.
 10. **Release build (once signed):** install the R8 release on the emulator; open an existing database, visit every tab, save a set, and do a backup/restore round trip. Nothing crashes and all data appears.
+11. **Repeat / Save as plan:** the manual steps in [TEMPLATE-CONVENIENCE](features/TEMPLATE-CONVENIENCE.md#repeat-a-workout--save-history-as-a-plan--2026-12-12).
 
 Only owner reports complete manual acceptance.
 

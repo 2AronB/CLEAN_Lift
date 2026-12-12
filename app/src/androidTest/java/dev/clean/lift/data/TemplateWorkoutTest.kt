@@ -143,6 +143,50 @@ class TemplateWorkoutTest {
         } finally { db.close() }
     }
 
+    @Test fun repeatAndSaveAsPlanReadHistoryWithoutChangingIt() = runBlocking {
+        val db = memory()
+        try {
+            val bench = db.dao().insertExercise(Exercise(name = "Bench", normalizedName = "bench"))
+            val squat = db.dao().insertExercise(Exercise(name = "Squat", normalizedName = "squat"))
+            val template = TemplateRepository(db).save(null, "Push", listOf(PlannedExercise(squat, 1, 5, 8, 120), PlannedExercise(bench, null)))
+            val repository = WorkoutRepository(db) { 1000 }
+            val source = repository.startTemplate(template)
+            reject { repository.repeat(source) }
+            reject { TemplateRepository(db).saveFromHistory(source, "Too early") }
+            val entries = db.dao().workoutDetails(source)!!.ordered().exercises
+            repository.saveSet(entries[0].exercise.id, null, SetValues(100000, 5), WeightUnit.KG)
+            repository.advance(entries[0].exercise.id)
+            repository.saveSet(entries[1].exercise.id, null, SetValues(60000, 8), WeightUnit.KG)
+            repository.advance(entries[1].exercise.id)
+            repository.finish(source)
+            db.dao().renameExercise(squat, "Back squat", "back squat")
+            val snapshot = db.dao().workoutDetails(source)!!.ordered()
+
+            val repeated = WorkoutRepository(db) { 5000 }.repeat(source)
+            reject { repository.repeat(source) }
+            val copy = db.dao().workoutDetails(repeated)!!.ordered()
+            assertNull(copy.workout.finishedAt)
+            assertEquals(5000L, copy.workout.startedAt)
+            assertEquals("Push", copy.workout.templateName)
+            assertEquals(listOf(squat, bench), copy.exercises.map { it.exercise.exerciseId })
+            assertEquals(listOf("Back squat", "Bench"), copy.exercises.map { it.exercise.exerciseName })
+            assertEquals(listOf(1, null), copy.exercises.map { it.exercise.plannedSets })
+            assertEquals(120, copy.exercises[0].exercise.restSeconds)
+            assertEquals(0, copy.setCount)
+            assertTrue(copy.exercises.none { it.exercise.completed })
+
+            val plan = TemplateRepository(db).saveFromHistory(source, "Push again")
+            val saved = db.dao().template(plan)!!
+            assertEquals(listOf(squat, bench), saved.exercises.sortedBy { it.position }.map { it.exerciseId })
+            assertEquals(listOf(1, null), saved.exercises.sortedBy { it.position }.map { it.plannedSets })
+            var collision = false
+            try { TemplateRepository(db).saveFromHistory(source, " push ") }
+            catch (_: android.database.sqlite.SQLiteConstraintException) { collision = true }
+            assertTrue(collision)
+            assertEquals(snapshot, db.dao().workoutDetails(source)!!.ordered())
+        } finally { db.close() }
+    }
+
     @Test fun templateValidationAndFailedReplacementLeaveExistingPlanIntact() = runBlocking {
         val db = memory()
         try {

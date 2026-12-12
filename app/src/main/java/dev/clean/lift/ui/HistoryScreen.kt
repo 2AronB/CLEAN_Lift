@@ -19,15 +19,23 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.clean.lift.R
 import dev.clean.lift.data.*
+import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun HistoryScreen(onBack: () -> Unit, bottomBar: @Composable () -> Unit, model: HistoryViewModel = viewModel(), initialWorkoutId: Long? = null) {
+fun HistoryScreen(onBack: () -> Unit, bottomBar: @Composable () -> Unit, model: HistoryViewModel = viewModel(), initialWorkoutId: Long? = null,
+                  onRepeat: ((Long) -> Unit)? = null) {
     val state by model.state.collectAsStateWithLifecycle()
     val detail by model.detail.collectAsStateWithLifecycle()
     val operation by model.operation.collectAsStateWithLifecycle()
+    val hasActive by model.hasActive.collectAsStateWithLifecycle()
+    val planSave by model.planSave.collectAsStateWithLifecycle()
+    // Non-null while the Save as plan dialog is open; holds the editable name.
+    var planName by rememberSaveable { mutableStateOf<String?>(null) }
+    val snackbar = remember { SnackbarHostState() }
+    val savedMessage = stringResource(R.string.saved_as_plan)
     val busy = operation == WorkoutOperation.Saving || operation == WorkoutOperation.Saved
     var selectedId by rememberSaveable { mutableStateOf<Long?>(initialWorkoutId) }
     var setId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -66,6 +74,29 @@ fun HistoryScreen(onBack: () -> Unit, bottomBar: @Composable () -> Unit, model: 
     LaunchedEffect(query) { model.search(query.trim()) }
     LaunchedEffect(operation) { if (operation == WorkoutOperation.Saved) closeEditor() }
     BackHandler { back() }
+    // Resetting restarts this effect, so the snackbar runs in a separate scope and is not cancelled.
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(planSave) {
+        if (planSave == PlanSave.Saved) { planName = null; model.resetPlanSave(); scope.launch { snackbar.showSnackbar(savedMessage) } }
+    }
+    planName?.let { name ->
+        val saving = planSave == PlanSave.Saving
+        val workoutId = selectedId
+        AlertDialog(
+            onDismissRequest = { if (!saving) { planName = null; model.resetPlanSave() } },
+            title = { Text(stringResource(R.string.save_as_plan)) },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.save_as_plan_message))
+                OutlinedTextField(value = name, onValueChange = { planName = it; model.resetPlanSave() }, singleLine = true, enabled = !saving,
+                    label = { Text(stringResource(R.string.template_name)) }, isError = planSave == PlanSave.Duplicate, modifier = Modifier.fillMaxWidth())
+                if (planSave == PlanSave.Duplicate) Text(stringResource(R.string.duplicate_template), color = MaterialTheme.colorScheme.error)
+                if (planSave == PlanSave.Failed) Text(stringResource(R.string.save_failed), color = MaterialTheme.colorScheme.error)
+            } },
+            confirmButton = { TextButton(enabled = !saving && workoutId != null && ExerciseNames.valid(name),
+                onClick = { model.saveAsPlan(workoutId!!, name) }) { Text(stringResource(if (saving) R.string.saving else R.string.save)) } },
+            dismissButton = { TextButton(enabled = !saving, onClick = { planName = null; model.resetPlanSave() }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
     if (discard) AlertDialog(
         onDismissRequest = { discard = false },
         title = { Text(stringResource(R.string.discard_title)) },
@@ -82,7 +113,8 @@ fun HistoryScreen(onBack: () -> Unit, bottomBar: @Composable () -> Unit, model: 
                 navigationIcon = { BackButton(onClick = { back() }, enabled = !busy) }
             )
         },
-        bottomBar = { if (selectedId == null) bottomBar() }
+        bottomBar = { if (selectedId == null) bottomBar() },
+        snackbarHost = { SnackbarHost(snackbar) }
     ) { padding ->
         val workout = detail.workout
         when {
@@ -109,6 +141,15 @@ fun HistoryScreen(onBack: () -> Unit, bottomBar: @Composable () -> Unit, model: 
                 item { Text(stringResource(R.string.workout_saved_summary, workout.exercises.size, workout.setCount)) }
                 workout.workout.templateName?.let { name -> item { Text(name, style = MaterialTheme.typography.titleMedium) } }
                 if (workout.workout.overrideCount > 0) item { Text(stringResource(R.string.overrides_count, workout.workout.overrideCount), color = MaterialTheme.colorScheme.tertiary) }
+                item {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (onRepeat != null) Button(enabled = !hasActive, onClick = { onRepeat(workout.workout.id) }) { Text(stringResource(R.string.repeat_workout)) }
+                        OutlinedButton(onClick = { model.resetPlanSave(); planName = HistoryPlans.suggestedName(workout.workout, formatWorkoutDay(workout.workout.startedAt)) }) {
+                            Text(stringResource(R.string.save_as_plan))
+                        }
+                    }
+                    if (onRepeat != null && hasActive) Text(stringResource(R.string.repeat_blocked), style = MaterialTheme.typography.bodySmall)
+                }
                 workout.exercises.forEach { entry ->
                     item(key = "exercise-${entry.exercise.id}") {
                         HorizontalDivider()
@@ -157,3 +198,4 @@ fun HistoryScreen(onBack: () -> Unit, bottomBar: @Composable () -> Unit, model: 
 }
 
 private fun formatWorkoutDate(value: Long): String = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(value))
+private fun formatWorkoutDay(value: Long): String = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(value))

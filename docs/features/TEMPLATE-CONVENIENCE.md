@@ -10,6 +10,19 @@ Tests: ProgressDataTest checks latest completed source, original unit/precision/
 
 Future additions should preserve these boundaries: generation previews may offer reference values with provenance; saving a template must not rewrite active/history snapshots. Consider create-template-from-history and named rep-range goals as separate small slices.
 
+## Repeat a workout / save history as a plan — 2026-12-12
+
+Ownership: data/HistoryPlans.kt (pure snapshot-to-plan rows), WorkoutRepository.repeat, TemplateRepository.saveFromHistory, ui/HistoryScreen.kt + HistoryViewModel (buttons, name dialog), WorkoutLoggerApp/MetricsHome (Repeat switches to Workout). No schema, dependency or permission change. Review "Friction" item 2.
+
+Completed workout details (Progress > history) show **Repeat** and **Save as plan**. Both only read the completed workout; its sets, names, plan label, notes and timestamps never change.
+
+- **Repeat** starts a new active workout with the same exercises in order, by stable catalog ID, with current catalog names (like starting a plan). It copies the snapshot's plan label and plan fields (planned sets, rep range, rest, ab-circuit round), so a plan workout stays guided with the plan as it was then; a free workout stays free. No sets are copied: previous values remain an explicit reference. Disabled, with a short note, while another workout is active; the repository enforces the same rule. The Workout tab opens on the first exercise.
+- **Save as plan** asks for a name (suggested "<plan or Workout> <date>") and inserts a new plan in one transaction. A plan workout keeps its planned set counts, including Until done; a free workout uses the number of sets logged. Rep range/rest/round are kept only when valid plan values; nothing is invented. Duplicate names keep the dialog open with the usual message; failures keep the name. Editing or deleting the new plan never touches history.
+
+Tests: HistoryPlansTest (JVM) covers order, stable IDs, logged versus planned counts, invalid-field dropping and name length. TemplateWorkoutTest.repeatAndSaveAsPlanReadHistoryWithoutChangingIt (database) covers active/unfinished rejection, current names after rename, copied plan fields, no copied sets, duplicate plan names and an unchanged source snapshot.
+
+Manual (pending): open a completed plan workout > Repeat: Workout opens on its first exercise with the plan's set targets; finish it and confirm the original history entry is unchanged. With a workout active, Repeat is disabled with the note. Save as plan > accept the name > "Saved to Plans" appears and the plan is listed under Plans with the same order and set counts; saving the same name again shows the duplicate message. Check dark theme, large text and rotation with the dialog open.
+
 ## Complete previous-session reference — 2026-10-16
 
 Status: automated verified 2026-10-16; manual emulator/phone acceptance pending. Build, 105 JVM tests, lint (0 errors/31 warnings) and all 51 isolated desktop-emulator data tests passed; verification in CONTINUE.md. Authorization: owner requested implementation under comprehensive offline product intent (D-011). Scope: the active exercise editor only; no schema, stored-history, formula, permission, dependency or timer change. A single Room statement selects one source session consistently; ViewModel owns loading/failure/list state. Loading/no-history/retry states remain explicit. The full list defaults collapsed and is a lazy list below input/save controls; expansion survives rotation per active exercise. Choosing a reference retains the unsaved baseline and existing discard protection; pending source set identity survives rotation. No bulk save or automatic copying.

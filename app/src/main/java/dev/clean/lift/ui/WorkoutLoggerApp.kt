@@ -49,7 +49,9 @@ fun WorkoutLoggerApp(onRestoreComplete: () -> Unit) {
             Destination.Templates -> TemplatesScreen(onBack = home, onStart = {
                 workoutModel.startTemplate(it); selectedName = Destination.Workout.name
             }, bottomBar = tabs, onSettings = openSettings)
-            Destination.Metrics -> MetricsHome(onBack = home, bottomBar = tabs, onSettings = openSettings)
+            Destination.Metrics -> MetricsHome(onBack = home, bottomBar = tabs, onSettings = openSettings, onRepeat = {
+                workoutModel.repeat(it); selectedName = Destination.Workout.name
+            })
             Destination.Widgets -> WidgetsScreen(onBack = home, bottomBar = tabs, onSettings = openSettings)
         }
     }
