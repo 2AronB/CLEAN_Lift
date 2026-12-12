@@ -42,7 +42,7 @@ On the emulator, Run likewise installs CLEAN Lift next to the old app; the same 
 1. Owner steps above.
 2. Remaining review todos: quieter Progress overview (B5), tappable About sheets (B6), Plans FAB (B7), quick-start plans on idle Workout, weight/rep steppers, repeat workout / save history as plan.
 3. Launcher icon (L3): owner art.
-4. Release: owner creates the upload key; then add a `signingConfig` reading a git-ignored local properties file, install the signed R8 build on the emulator and run the checklist; set 1.0 naming when the owner decides ([RELEASE.md](RELEASE.md)).
+4. Release: owner creates the upload key; then add a `signingConfig` reading a git-ignored local properties file, install the signed R8 build on the emulator and run the checklist; set 1.0 naming when the owner decides ([RELEASE.md](RELEASE.md)). Drafts (2026-12-12) of the privacy policy, data-safety answers and Play listing text: [PRIVACY.md](PRIVACY.md), [PLAY-LISTING.md](PLAY-LISTING.md); owner fills contact/date and hosts the policy.
 5. Git: local repo since 2026-11-20; remote is the public github.com/2AronB/CLEAN_Lift. Commit to `main` after each slice that passes the full `verify.ps1` (AGENTS.md); pushing needs the owner's go-ahead.
 
 ## Batched manual acceptance (emulator, then phone)

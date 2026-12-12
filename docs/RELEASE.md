@@ -17,3 +17,4 @@ Status (2026-12-05): a `release` build type exists and is **unsigned**. It is no
 1. Create the upload key outside the repo (`*.jks`, `keystore.properties` and `signing.properties` are already git-ignored) and add a `signingConfig` that reads it from a local properties file.
 2. Install the signed release on the emulator and repeat the manual checklist. R8 problems show up only at runtime, so cover backup/restore, every tab, and opening an existing database.
 3. Set the 1.0 version name and code.
+4. Store listing: drafts of the privacy policy (with data-safety answers) and listing text are in [PRIVACY.md](PRIVACY.md) and [PLAY-LISTING.md](PLAY-LISTING.md). Fill in the contact and date, host the policy at a public URL, and decide the open points at the end of the listing draft.
