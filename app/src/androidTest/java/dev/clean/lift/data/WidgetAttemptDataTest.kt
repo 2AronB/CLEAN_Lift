@@ -105,7 +105,7 @@ class WidgetAttemptDataTest {
             sql.execSQL("INSERT INTO health_records(id,kind,epochDay,result,formulaVersion,gender,notes) VALUES(1,'COOPER',19000,44.603,1,'M','original')")
             sql.version=7
         } finally { sql.close() }
-        val db=Room.databaseBuilder(context,WorkoutDatabase::class.java,name).addMigrations(WorkoutDatabase.MIGRATION_7_8).build()
+        val db=Room.databaseBuilder(context,WorkoutDatabase::class.java,name).addMigrations(WorkoutDatabase.MIGRATION_7_8, WorkoutDatabase.MIGRATION_8_9).build()
         try {
             assertEquals("keep",db.dao().set(1)!!.notes); assertEquals("keep",db.dao().workout(1)!!.notes)
             assertEquals("Plan",db.dao().template(1)!!.template.name)

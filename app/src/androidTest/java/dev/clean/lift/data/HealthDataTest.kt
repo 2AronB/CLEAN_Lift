@@ -88,7 +88,7 @@ class HealthDataTest {
             sql.execSQL("INSERT INTO app_metadata(`key`,value) VALUES('keep','yes')")
             sql.version = 6
         } finally { sql.close() }
-        val db = Room.databaseBuilder(context, WorkoutDatabase::class.java, name).addMigrations(WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8).build()
+        val db = Room.databaseBuilder(context, WorkoutDatabase::class.java, name).addMigrations(WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8, WorkoutDatabase.MIGRATION_8_9).build()
         try {
             assertEquals("preserve", db.dao().set(1)!!.notes)
             assertEquals(2, db.dao().workoutExercise(1)!!.circuitRound)

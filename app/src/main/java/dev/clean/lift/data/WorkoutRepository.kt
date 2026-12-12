@@ -15,7 +15,8 @@ class WorkoutRepository(private val db: WorkoutDatabase, private val clock: () -
         check(dao.activeWorkout() == null) { "Finish or cancel the active workout first" }
         val template = requireNotNull(dao.template(templateId))
         require(template.exercises.isNotEmpty())
-        val id = dao.insertWorkout(Workout(startedAt = clock(), templateName = template.template.name, generatorSession = template.template.generatorSession))
+        val id = dao.insertWorkout(Workout(startedAt = clock(), templateName = template.template.name,
+            generatorSession = template.template.generatorSession, templateId = template.template.id))
         template.exercises.sortedBy { it.position }.forEachIndexed { position, row ->
             val exercise = requireNotNull(dao.exercise(row.exerciseId))
             dao.insertWorkoutExercise(WorkoutExercise(workoutId = id, exerciseId = exercise.id,

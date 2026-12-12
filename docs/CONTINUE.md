@@ -6,7 +6,14 @@ Read AGENTS.md, PRODUCT/ARCHITECTURE/DECISIONS/DEVELOPMENT and the relevant feat
 
 Unchanged from 2026-10-16 (D-011): proactive offline improvements toward the workout app Android should have shipped with, within the dependency/permission/service/network approval boundaries. D-012 (2026-11-19): follow `CLEAN Development\DESIGN-PREFERENCES.md`; four-tab navigation and palettes accepted. D-013 (2026-11-20): the app is **CLEAN Lift**.
 
-## Current change — 2026-12-12: repeat a workout / save history as a plan
+## Current change — 2026-12-12: stable source plan IDs
+
+- A direct plan start records the plan ID alongside its existing name snapshot. Room migration 8→9 adds a nullable column and keeps existing workouts intact. Free workouts, history repeats and pre-migration workouts have no source ID. Renaming or deleting a plan leaves its workout snapshots intact. Details: [TEMPLATE-CONVENIENCE](features/TEMPLATE-CONVENIENCE.md#source-plan-identity--2026-12-12).
+- New backup exports keep the ID. Schema 8 backups still restore with a null ID. [PORTABILITY](features/PORTABILITY.md) covers compatibility and validation.
+- Verified with isolated Gradle cache: debug, unsigned release and Android test APK builds, 116 JVM tests, lint (0 errors, 31 warnings), and no Internet permission in the release manifest. A populated desktop SQLite check exercised the migration and matched the generated Room schema. The burner still runs the standard script outside the sandbox.
+- Device verification remains incomplete. Run `scripts/verify.ps1 -DatabaseTests` on the desktop emulator for the Room migration, plan identity and backup tests. Manual acceptance is item 12 below.
+
+## Earlier change — 2026-12-12: repeat a workout / save history as a plan
 
 - Completed workout details (Progress > history) have **Repeat** (new active workout with the same exercises and snapshot plan fields, no sets; switches to Workout) and **Save as plan** (name dialog, new plan). Both only read history. Contract and manual steps: [TEMPLATE-CONVENIENCE](features/TEMPLATE-CONVENIENCE.md#repeat-a-workout--save-history-as-a-plan--2026-12-12).
 - No schema, dependency or permission change. New: `data/HistoryPlans.kt`, `WorkoutRepository.repeat`, `TemplateRepository.saveFromHistory`, `HistoryPlansTest` (JVM) and a database test in `TemplateWorkoutTest`.
@@ -64,6 +71,7 @@ On the emulator, Run likewise installs CLEAN Lift next to the old app; the same 
 9. Older pending items (previous-set copy, Metrics daily measurements, backup round trip) remain pending.
 10. **Release build (once signed):** install the R8 release on the emulator; open an existing database, visit every tab, save a set, and do a backup/restore round trip. Nothing crashes and all data appears.
 11. **Repeat / Save as plan:** the manual steps in [TEMPLATE-CONVENIENCE](features/TEMPLATE-CONVENIENCE.md#repeat-a-workout--save-history-as-a-plan--2026-12-12).
+12. **Plan rename and backup:** in Plans, start a plan, log a set and finish. Rename the plan, then start and finish it again. In Progress > history, the first workout should show the original name and the second should show the new name. Include both in the emulator backup/restore round trip and check the labels again.
 
 Only owner reports complete manual acceptance.
 

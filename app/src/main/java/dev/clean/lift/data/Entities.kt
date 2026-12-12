@@ -24,7 +24,9 @@ data class Workout(
     val notes: String = "",
     @ColumnInfo(defaultValue = "NULL") val templateName: String? = null,
     @ColumnInfo(defaultValue = "0") val overrideCount: Int = 0,
-    @ColumnInfo(defaultValue = "NULL") val generatorSession: String? = null
+    @ColumnInfo(defaultValue = "NULL") val generatorSession: String? = null,
+    // Historical source ID. Deleting a plan must leave its workouts intact.
+    @ColumnInfo(defaultValue = "NULL") val templateId: Long? = null
 )
 
 @Entity(

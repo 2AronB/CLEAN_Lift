@@ -116,7 +116,7 @@ class GeneratorRefinementTest {
             execSQL("INSERT INTO template_exercises VALUES (6, 5, 1, 0, 5, 5, 5, 180)")
             version = 5; close()
         }
-        val db = Room.databaseBuilder(context, WorkoutDatabase::class.java, name).addMigrations(WorkoutDatabase.MIGRATION_5_6, WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8).build()
+        val db = Room.databaseBuilder(context, WorkoutDatabase::class.java, name).addMigrations(WorkoutDatabase.MIGRATION_5_6, WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8, WorkoutDatabase.MIGRATION_8_9).build()
         try {
             val before = db.dao().workoutDetails(2)!!
             val template = db.dao().template(5)!!

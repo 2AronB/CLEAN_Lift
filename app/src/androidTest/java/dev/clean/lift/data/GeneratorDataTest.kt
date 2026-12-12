@@ -90,7 +90,7 @@ class GeneratorDataTest {
             execSQL("INSERT INTO template_exercises VALUES (6, 5, 1, 0, 2)")
             version = 4; close()
         }
-        val db = Room.databaseBuilder(context, WorkoutDatabase::class.java, name).addMigrations(WorkoutDatabase.MIGRATION_4_5, WorkoutDatabase.MIGRATION_5_6, WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8).build()
+        val db = Room.databaseBuilder(context, WorkoutDatabase::class.java, name).addMigrations(WorkoutDatabase.MIGRATION_4_5, WorkoutDatabase.MIGRATION_5_6, WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8, WorkoutDatabase.MIGRATION_8_9).build()
         try {
             assertNull(db.dao().exercise(1)!!.catalogKey)
             val old = db.dao().workoutDetails(2)!!

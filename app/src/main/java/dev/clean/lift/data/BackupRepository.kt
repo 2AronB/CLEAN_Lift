@@ -111,7 +111,8 @@ class BackupRepository(private val context: Context, private val db: WorkoutData
         val payload = root.getJSONObject("payload")
         require(root.get("sha256") == digest(payload)) { "Backup checksum does not match" }
         require(payload.keys().asSequence().toSet() == setOf("format", "formatVersion", "databaseVersion", "createdAt", "tables", "sequences", "preferences"))
-        require(payload.get("format") == FORMAT && payload.get("formatVersion") == 1 && payload.get("databaseVersion") == 8) { "Unsupported backup format or database version" }
+        require(payload.get("format") == FORMAT && payload.get("formatVersion") == 1 &&
+            payload.get("databaseVersion") in setOf(8, 9)) { "Unsupported backup format or database version" }
         require(integer(payload.get("createdAt")) >= 0)
         require(payload.getJSONObject("tables").keys().asSequence().toSet() == tables.toSet()) { "Incomplete backup tables" }
         require(payload.getJSONObject("sequences").keys().asSequence().toSet() == tables.filter { it != "app_metadata" }.toSet())
@@ -137,7 +138,10 @@ class BackupRepository(private val context: Context, private val db: WorkoutData
         tables.forEach { table ->
             val section = payload.getJSONObject("tables").getJSONObject(table)
             require(section.keys().asSequence().toSet() == setOf("columns", "rows"))
-            val expected = columns(sql, table)
+            // Schema 8 had no source plan ID. Omit the field so SQLite uses its NULL default.
+            val expected = columns(sql, table).filterNot {
+                table == "workouts" && payload.getInt("databaseVersion") == 8 && it.name == "templateId"
+            }
             val names = section.getJSONArray("columns")
             require(names.length() == expected.size && expected.indices.all { names.get(it) == expected[it].name }) { "Unexpected columns in $table" }
             val rows = section.getJSONArray("rows")
@@ -183,7 +187,7 @@ class BackupRepository(private val context: Context, private val db: WorkoutData
     private fun validateData(sql: SupportSQLiteDatabase) {
         fun reject(query: String) { sql.query(query).use { require(!it.moveToFirst()) { "Invalid or inconsistent backup records" } } }
         reject("PRAGMA foreign_key_check")
-        reject("SELECT id FROM workouts WHERE startedAt < 0 OR finishedAt < startedAt OR overrideCount < 0")
+        reject("SELECT id FROM workouts WHERE startedAt < 0 OR finishedAt < startedAt OR overrideCount < 0 OR templateId <= 0")
         sql.query("SELECT COUNT(*) FROM workouts WHERE finishedAt IS NULL").use { it.moveToFirst(); require(it.getInt(0) <= 1) }
         reject("SELECT id FROM workout_sets WHERE position < 0 OR weightMilliUnits < 0 OR weightMilliUnits > ${SetInput.MAX_WEIGHT_MILLI} OR reps < 1 OR reps > ${SetInput.MAX_REPS} OR weightUnit NOT IN ('KG','LB') OR rpeTenths < 0 OR rpeTenths > 100")
         for (table in listOf("workout_exercises", "template_exercises")) {

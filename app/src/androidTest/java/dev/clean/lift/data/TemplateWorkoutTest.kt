@@ -35,6 +35,7 @@ class TemplateWorkoutTest {
             WorkoutRepository(db).advance(firstEntry, override = true)
             val snapshot = db.dao().workoutDetails(workout)!!.ordered()
             assertEquals("Workout A", snapshot.workout.templateName)
+            assertEquals(template, snapshot.workout.templateId)
             assertEquals(listOf("Squat", "Bench"), snapshot.exercises.map { it.exercise.exerciseName })
             assertEquals(listOf(2, null), snapshot.exercises.map { it.exercise.plannedSets })
             TemplateRepository(db).save(template, "Changed", listOf(PlannedExercise(bench, 5)))
@@ -48,8 +49,17 @@ class TemplateWorkoutTest {
             assertEquals("Bench", GuidedPlan.next(db.dao().workoutDetails(workout)!!)!!.exercise.exerciseName)
             TemplateRepository(db).delete(template)
             assertTrue(db.dao().observeTemplates().first().isEmpty())
+            val replacement = TemplateRepository(db).save(null, "Workout A", listOf(PlannedExercise(bench, 5)))
+            assertNotEquals(replacement, snapshot.workout.templateId)
             assertEquals(snapshot, db.dao().workoutDetails(workout)!!.ordered())
         } finally { db.close(); context.deleteDatabase(name) }
+    }
+
+    @Test fun freeWorkoutHasNoSourcePlan() = runBlocking {
+        val db = memory()
+        try {
+            assertNull(db.dao().workout(WorkoutRepository(db).start())!!.templateId)
+        } finally { db.close() }
     }
 
     @Test fun fixedSetsAndUntilDoneGuideInOrderAndFinishWithoutOverrides() = runBlocking {
@@ -168,6 +178,7 @@ class TemplateWorkoutTest {
             assertNull(copy.workout.finishedAt)
             assertEquals(5000L, copy.workout.startedAt)
             assertEquals("Push", copy.workout.templateName)
+            assertNull(copy.workout.templateId)
             assertEquals(listOf(squat, bench), copy.exercises.map { it.exercise.exerciseId })
             assertEquals(listOf("Back squat", "Bench"), copy.exercises.map { it.exercise.exerciseName })
             assertEquals(listOf(1, null), copy.exercises.map { it.exercise.plannedSets })

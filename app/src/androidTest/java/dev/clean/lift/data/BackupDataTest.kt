@@ -25,9 +25,10 @@ class BackupDataTest {
     }
     private suspend fun seed(context: Context, db: WorkoutDatabase) {
         db.dao().insertExercise(Exercise(42, "Bench café", "bench café"))
-        db.dao().insertTemplate(WorkoutTemplate(81, "Workout A", "workout a"))
-        db.dao().insertTemplateExercise(TemplateExercise(91, 81, 42, 0, 3, 5, 8, 90))
-        db.dao().insertWorkout(Workout(51, 1000, 2000, "Workout notes", "Old plan", 2, "full-a"))
+        val templateId = 3_000_000_081L
+        db.dao().insertTemplate(WorkoutTemplate(templateId, "Workout A", "workout a"))
+        db.dao().insertTemplateExercise(TemplateExercise(91, templateId, 42, 0, 3, 5, 8, 90))
+        db.dao().insertWorkout(Workout(51, 1000, 2000, "Workout notes", "Old plan", 2, "full-a", templateId))
         db.dao().insertWorkout(Workout(52, 3000, notes = "Unfinished"))
         db.dao().insertWorkoutExercise(WorkoutExercise(61, 51, 42, "Historical Bench", 0, 3, true, repMin = 5, repMax = 8))
         db.dao().insertSet(WorkoutSet(71, 61, 0, 185125, WeightUnit.LB, 5, 85, "Set \"notes\"\nnext line"))
@@ -101,11 +102,37 @@ class BackupDataTest {
             assertEquals(185125L, db.dao().set(71)!!.weightMilliUnits)
             assertEquals(WeightUnit.LB, db.dao().set(71)!!.weightUnit)
             assertEquals("Historical Bench", db.dao().workoutExercise(61)!!.exerciseName)
+            assertEquals(3_000_000_081L, db.dao().workout(51)!!.templateId)
             assertEquals(111L, db.widgetAttemptDao().get(201)!!.healthRecordId)
             assertEquals(44.603123456789, db.healthDao().get(111)!!.result, 0.0)
             assertEquals(52L, db.dao().activeWorkout()!!.id)
             assertTrue(db.dao().insertExercise(Exercise(name = "Next", normalizedName = "next")) > 900)
         } finally { db.close(); context.deleteDatabase(name); context.clean() }
+    }
+
+    @Test fun versionEightBackupRestoresWithoutInferringPlanIdentity() = runBlocking {
+        val context = TestContext(base)
+        val db = Room.inMemoryDatabaseBuilder(context, WorkoutDatabase::class.java).build()
+        try {
+            seed(context, db)
+            val original = db.dao().workoutDetails(51)!!
+            val templateId = original.workout.templateId!!
+            db.dao().renameTemplate(templateId, "Old plan", "old plan")
+            val repository = BackupRepository(context, db)
+            val legacy = edited(repository.export()) { data ->
+                data.put("databaseVersion", 8)
+                val workouts = data.getJSONObject("tables").getJSONObject("workouts")
+                val columns = workouts.getJSONArray("columns")
+                val planColumn = (0 until columns.length()).single { columns.getString(it) == "templateId" }
+                columns.remove(planColumn)
+                val rows = workouts.getJSONArray("rows")
+                for (i in 0 until rows.length()) rows.getJSONArray(i).remove(planColumn)
+            }
+            assertEquals(2, repository.preview(legacy).counts["workouts"])
+            repository.restore(legacy)
+            assertEquals(original.copy(workout = original.workout.copy(templateId = null)), db.dao().workoutDetails(51))
+            assertEquals("Old plan", db.dao().template(templateId)!!.template.name)
+        } finally { db.close(); context.clean() }
     }
 
     @Test fun invalidFilesAndInvalidRelationalDataNeverChangeCurrentDataOrSettings() = runBlocking {
@@ -116,7 +143,9 @@ class BackupDataTest {
             val repository = BackupRepository(context, db)
             val bytes = repository.export()
             val invalid = listOf(bytes.copyOf(bytes.size / 2), bytes + "trailing".toByteArray(),
-                edited(bytes) { it.put("databaseVersion", 9) }, edited(bytes) { it.put("formatVersion", 2) },
+                edited(bytes) { it.put("databaseVersion", 10) }, edited(bytes) { it.put("formatVersion", 2) },
+                edited(bytes) { it.put("databaseVersion", 8) },
+                edited(bytes) { changeCell(it, "workouts", "templateId", -1) },
                 edited(bytes) { it.getJSONObject("tables").remove("body_measurements") },
                 edited(bytes) { changeCell(it, "workout_exercises", "exerciseId", 99999) },
                 edited(bytes) { changeCell(it, "body_measurements", "unit", "CM") },

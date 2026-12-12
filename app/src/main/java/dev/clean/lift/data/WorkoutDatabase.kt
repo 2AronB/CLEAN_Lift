@@ -97,7 +97,7 @@ interface WorkoutDao {
     suspend fun sets(id: Long): List<WorkoutSet>
 }
 
-@Database(entities = [Exercise::class, Workout::class, WorkoutExercise::class, WorkoutSet::class, AppMetadata::class, WorkoutTemplate::class, TemplateExercise::class, BodyMeasurement::class, HealthRecord::class, WidgetAttempt::class], version = 8, exportSchema = true)
+@Database(entities = [Exercise::class, Workout::class, WorkoutExercise::class, WorkoutSet::class, AppMetadata::class, WorkoutTemplate::class, TemplateExercise::class, BodyMeasurement::class, HealthRecord::class, WidgetAttempt::class], version = 9, exportSchema = true)
 abstract class WorkoutDatabase : RoomDatabase() {
     abstract fun dao(): WorkoutDao
     abstract fun progressDao(): ProgressDao
@@ -106,6 +106,12 @@ abstract class WorkoutDatabase : RoomDatabase() {
     abstract fun widgetAttemptDao(): WidgetAttemptDao
 
     companion object {
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE workouts ADD COLUMN templateId INTEGER DEFAULT NULL")
+            }
+        }
+
         val MIGRATION_7_8 = object : Migration(7, 8) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("CREATE TABLE IF NOT EXISTS widget_attempts (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, token TEXT NOT NULL, protocol TEXT NOT NULL, version TEXT NOT NULL, epochDay INTEGER NOT NULL, result REAL, complete INTEGER NOT NULL, mode TEXT NOT NULL, details TEXT NOT NULL, deviations TEXT NOT NULL, healthRecordId INTEGER, FOREIGN KEY(healthRecordId) REFERENCES health_records(id) ON UPDATE NO ACTION ON DELETE SET NULL)")
@@ -168,7 +174,7 @@ abstract class WorkoutDatabase : RoomDatabase() {
 
         fun get(context: Context): WorkoutDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, WorkoutDatabase::class.java, "workout-logger.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                 // Never use destructive migration: future schema changes must preserve data.
                 .build().also { instance = it }
         }

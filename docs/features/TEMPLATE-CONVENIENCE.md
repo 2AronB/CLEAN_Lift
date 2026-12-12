@@ -23,6 +23,14 @@ Tests: HistoryPlansTest (JVM) covers order, stable IDs, logged versus planned co
 
 Manual (pending): open a completed plan workout > Repeat: Workout opens on its first exercise with the plan's set targets; finish it and confirm the original history entry is unchanged. With a workout active, Repeat is disabled with the note. Save as plan > accept the name > "Saved to Plans" appears and the plan is listed under Plans with the same order and set counts; saving the same name again shows the duplicate message. Check dark theme, large text and rotation with the dialog open.
 
+## Source plan identity — 2026-12-12
+
+`WorkoutRepository.startTemplate` saves the plan's stable ID with the workout in the existing start transaction. The name and guided exercise fields remain snapshots. Future plan recency can match direct starts by ID after a rename. The ID is historical and has no foreign key to the live plan, so deletion preserves it and a new plan with the same name has its own identity.
+
+Room schema 9 adds nullable `workouts.templateId`. Pre-migration workouts and schema 8 backups keep their existing labels and have a null source ID, even if a current plan has the same name. Free workouts and Repeat also have a null ID. Repeat continues to use the historical guided fields. The quick-start list is a separate change.
+
+Database tests cover the populated 8→9 migration and reopen, stable identity through plan rename and deletion, null IDs for free starts and repeats, and schema 8 and 9 restores.
+
 ## Complete previous-session reference — 2026-10-16
 
 Status: automated verified 2026-10-16; manual emulator/phone acceptance pending. Build, 105 JVM tests, lint (0 errors/31 warnings) and all 51 isolated desktop-emulator data tests passed; verification in CONTINUE.md. Authorization: owner requested implementation under comprehensive offline product intent (D-011). Scope: the active exercise editor only; no schema, stored-history, formula, permission, dependency or timer change. A single Room statement selects one source session consistently; ViewModel owns loading/failure/list state. Loading/no-history/retry states remain explicit. The full list defaults collapsed and is a lazy list below input/save controls; expansion survives rotation per active exercise. Choosing a reference retains the unsaved baseline and existing discard protection; pending source set identity survives rotation. No bulk save or automatic copying.

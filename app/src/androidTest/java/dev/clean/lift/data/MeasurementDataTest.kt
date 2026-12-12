@@ -87,7 +87,7 @@ class MeasurementDataTest {
             execSQL("INSERT INTO app_metadata VALUES ('common_exercises_v1', '1')")
             version = 3; close()
         }
-        val db = Room.databaseBuilder(context, WorkoutDatabase::class.java, name).addMigrations(WorkoutDatabase.MIGRATION_3_4, WorkoutDatabase.MIGRATION_4_5, WorkoutDatabase.MIGRATION_5_6, WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8).build()
+        val db = Room.databaseBuilder(context, WorkoutDatabase::class.java, name).addMigrations(WorkoutDatabase.MIGRATION_3_4, WorkoutDatabase.MIGRATION_4_5, WorkoutDatabase.MIGRATION_5_6, WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8, WorkoutDatabase.MIGRATION_8_9).build()
         try {
             assertEquals(Workout(51, 1000, null, "Notes", "Workout A", 2), db.dao().workout(51))
             assertEquals(WorkoutExercise(61, 51, 42, "Old Bench", 0, 3, true), db.dao().workoutExercise(61))

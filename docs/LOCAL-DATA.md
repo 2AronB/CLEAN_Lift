@@ -1,6 +1,8 @@
-# Local data (schema version 8)
+# Local data (schema version 9)
 
 ## Current schema summary
+
+Migration 8→9 adds only nullable `workouts.templateId` with a null default. All existing rows and IDs are preserved. Exported schemas 1–9 are retained. See [source plan identity](features/TEMPLATE-CONVENIENCE.md#source-plan-identity--2026-12-12) for the rules for new workouts and [portability](features/PORTABILITY.md) for backup compatibility.
 
 Schema 8 adds only `widget_attempts` through migration 7→8, with unique save token, protocol/day index and nullable `healthRecordId` foreign key using ON DELETE SET NULL. All previous workout/template/body/health tables are preserved. Exported schemas 1–8 are retained. Attempt and optional linked health-result saves are atomic/idempotent; original attempts are immutable. Deleting an attempt removes its linked health result if present; deleting a health result leaves its original attempt. See [Widgets](features/WIDGETS.md) for exact semantics and [CONTINUE](CONTINUE.md) for dated verification. Later sections describe earlier schema stages and remain historical implementation detail.
 
